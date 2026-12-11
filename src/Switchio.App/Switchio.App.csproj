@@ -11,10 +11,10 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>Switchio</AssemblyName>
     <RootNamespace>Switchio.App</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Luis Humelino</Authors>
     <Product>Switchio</Product>
-    <Description>Windows 11 audio output switcher via global keyboard shortcuts</Description>
+    <Description>Windows 11 audio output and microphone switcher via global keyboard shortcuts</Description>
     <ApplicationIcon>Assets\switchio.ico</ApplicationIcon>
   </PropertyGroup>
 

@@ -17,13 +17,19 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private int _selectedNavIndex;
 
     [ObservableProperty]
-    private bool _isDevicesTabSelected = true;
+    private bool _isPlaybackTabSelected = true;
+
+    [ObservableProperty]
+    private bool _isCaptureTabSelected;
 
     [ObservableProperty]
     private bool _isSettingsTabSelected;
 
     [ObservableProperty]
-    private string _currentDefaultDeviceName = string.Empty;
+    private string _currentDefaultOutputName = string.Empty;
+
+    [ObservableProperty]
+    private string _currentDefaultInputName = string.Empty;
 
     [ObservableProperty]
     private bool _areHotkeysDisabled;
@@ -37,7 +43,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _loc = loc;
         _dispatcher = dispatcher;
 
-        Devices = new DevicesViewModel(coordinator, loc, dispatcher);
+        PlaybackDevices = new DevicesViewModel(coordinator, loc, dispatcher, AudioDeviceFlow.Playback);
+        CaptureDevices = new DevicesViewModel(coordinator, loc, dispatcher, AudioDeviceFlow.Capture);
         Settings = new SettingsViewModel(coordinator, loc, dispatcher);
 
         _coordinator.DevicesChanged += OnCoordinatorUpdated;
@@ -47,14 +54,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         RefreshStatusIndicators();
     }
 
-    public DevicesViewModel Devices { get; }
+    public DevicesViewModel PlaybackDevices { get; }
+
+    public DevicesViewModel CaptureDevices { get; }
 
     public SettingsViewModel Settings { get; }
 
     partial void OnSelectedNavIndexChanged(int value)
     {
-        IsDevicesTabSelected = value == 0;
-        IsSettingsTabSelected = value == 1;
+        IsPlaybackTabSelected = value == 0;
+        IsCaptureTabSelected = value == 1;
+        IsSettingsTabSelected = value == 2;
     }
 
     public void SelectTab(int index)
@@ -67,14 +77,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _coordinator.DevicesChanged -= OnCoordinatorUpdated;
         _coordinator.SettingsChanged -= OnCoordinatorUpdated;
         _loc.LanguageChanged -= OnCoordinatorUpdated;
-        Devices.Dispose();
+        PlaybackDevices.Dispose();
+        CaptureDevices.Dispose();
         Settings.Dispose();
     }
 
     private void RefreshStatusIndicators()
     {
-        AudioDeviceInfo? current = _coordinator.GetCurrentDefaultPlaybackDevice();
-        CurrentDefaultDeviceName = current?.Name ?? _loc["Nav.NoneActive"];
+        AudioDeviceInfo? currentOutput = _coordinator.GetCurrentDefaultDevice(AudioDeviceFlow.Playback);
+        CurrentDefaultOutputName = currentOutput?.Name ?? _loc["Nav.NoneActive"];
+
+        AudioDeviceInfo? currentInput = _coordinator.GetCurrentDefaultDevice(AudioDeviceFlow.Capture);
+        CurrentDefaultInputName = currentInput?.Name ?? _loc["Nav.NoneActive"];
 
         AreHotkeysDisabled = _coordinator.Settings.DisableHotkeys;
         HotkeyStatusLabel = AreHotkeysDisabled

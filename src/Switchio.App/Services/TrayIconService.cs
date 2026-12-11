@@ -13,7 +13,8 @@ using Forms = System.Windows.Forms;
 namespace Switchio.App.Services;
 
 /// <summary>
-/// Manages the Windows notification area (system tray) icon and its dynamic quick-switch context menu.
+/// Manages the Windows notification area (system tray) icon and its dynamic quick-switch context menu
+/// for both Audio Outputs and Microphones.
 /// </summary>
 public sealed class TrayIconService : IDisposable
 {
@@ -91,12 +92,13 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
-        IReadOnlyList<AudioDeviceInfo> activeDevices = _coordinator.GetActiveDevices();
-        AudioDeviceInfo? current = _coordinator.GetCurrentDefaultPlaybackDevice();
+        IReadOnlyList<AudioDeviceInfo> activeOutputs = _coordinator.GetActiveDevices(AudioDeviceFlow.Playback);
+        IReadOnlyList<AudioDeviceInfo> activeInputs = _coordinator.GetActiveDevices(AudioDeviceFlow.Capture);
+        AudioDeviceInfo? currentOutput = _coordinator.GetCurrentDefaultDevice(AudioDeviceFlow.Playback);
         bool hotkeysDisabled = _coordinator.Settings.DisableHotkeys;
 
-        string tooltip = current is not null
-            ? _loc.Format("Tray.TooltipCurrent", current.Name)
+        string tooltip = currentOutput is not null
+            ? _loc.Format("Tray.TooltipCurrent", currentOutput.Name)
             : _loc["Tray.Tooltip"];
 
         _notifyIcon.Text = TruncateTooltip(tooltip);
@@ -106,32 +108,11 @@ public sealed class TrayIconService : IDisposable
         {
             _contextMenu.Items.Clear();
 
-            if (activeDevices.Count == 0)
-            {
-                Forms.ToolStripMenuItem emptyItem = new(_loc["Tray.NoActiveDevices"])
-                {
-                    Enabled = false
-                };
-                _contextMenu.Items.Add(emptyItem);
-            }
-            else
-            {
-                foreach (AudioDeviceInfo device in activeDevices)
-                {
-                    HotkeyGesture? hotkey = _coordinator.GetHotkeyForDevice(device.Id);
-                    string label = hotkey is not null
-                        ? $"{device.Name}   [{hotkey.ToDisplayString()}]"
-                        : device.Name;
+            AddFlowSection(_loc["Tray.SectionOutputs"], _loc["Tray.NoActiveOutputs"], activeOutputs);
 
-                    string capturedId = device.Id;
-                    Forms.ToolStripMenuItem deviceItem = new(label)
-                    {
-                        Checked = device.IsDefaultPlayback
-                    };
-                    deviceItem.Click += (_, _) => _coordinator.SwitchToDevice(capturedId);
-                    _contextMenu.Items.Add(deviceItem);
-                }
-            }
+            _contextMenu.Items.Add(new Forms.ToolStripSeparator());
+
+            AddFlowSection(_loc["Tray.SectionMicrophones"], _loc["Tray.NoActiveMicrophones"], activeInputs);
 
             _contextMenu.Items.Add(new Forms.ToolStripSeparator());
 
@@ -157,6 +138,41 @@ public sealed class TrayIconService : IDisposable
         finally
         {
             _contextMenu.ResumeLayout();
+        }
+    }
+
+    private void AddFlowSection(string sectionTitle, string emptyLabel, IReadOnlyList<AudioDeviceInfo> devices)
+    {
+        Forms.ToolStripMenuItem headerItem = new(sectionTitle)
+        {
+            Enabled = false
+        };
+        _contextMenu.Items.Add(headerItem);
+
+        if (devices.Count == 0)
+        {
+            Forms.ToolStripMenuItem emptyItem = new(emptyLabel)
+            {
+                Enabled = false
+            };
+            _contextMenu.Items.Add(emptyItem);
+            return;
+        }
+
+        foreach (AudioDeviceInfo device in devices)
+        {
+            HotkeyGesture? hotkey = _coordinator.GetHotkeyForDevice(device.Id);
+            string label = hotkey is not null
+                ? $"{device.Name}   [{hotkey.ToDisplayString()}]"
+                : device.Name;
+
+            string capturedId = device.Id;
+            Forms.ToolStripMenuItem deviceItem = new(label)
+            {
+                Checked = device.IsDefault
+            };
+            deviceItem.Click += (_, _) => _coordinator.SwitchToDevice(capturedId);
+            _contextMenu.Items.Add(deviceItem);
         }
     }
 

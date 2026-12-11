@@ -16,6 +16,7 @@ public sealed partial class DevicesViewModel : ObservableObject, IDisposable
     private readonly SwitchioCoordinator _coordinator;
     private readonly LocalizationService _loc;
     private readonly Dispatcher _dispatcher;
+    private readonly AudioDeviceFlow _flow;
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
@@ -38,16 +39,40 @@ public sealed partial class DevicesViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private InfoBarSeverity _bannerSeverity = InfoBarSeverity.Warning;
 
-    public DevicesViewModel(SwitchioCoordinator coordinator, LocalizationService loc, Dispatcher dispatcher)
+    [ObservableProperty]
+    private string _pageTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _pageSubtitle = string.Empty;
+
+    [ObservableProperty]
+    private string _searchPlaceholder = string.Empty;
+
+    [ObservableProperty]
+    private string _emptyTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _emptySubtitle = string.Empty;
+
+    [ObservableProperty]
+    private SymbolRegular _emptyIcon = SymbolRegular.SpeakerOff24;
+
+    public DevicesViewModel(
+        SwitchioCoordinator coordinator,
+        LocalizationService loc,
+        Dispatcher dispatcher,
+        AudioDeviceFlow flow)
     {
         _coordinator = coordinator;
         _loc = loc;
         _dispatcher = dispatcher;
+        _flow = flow;
 
         _coordinator.DevicesChanged += OnCoordinatorChanged;
         _coordinator.SettingsChanged += OnCoordinatorChanged;
         _loc.LanguageChanged += OnLanguageChanged;
 
+        UpdateLocalizedLabels();
         ReloadDevices();
     }
 
@@ -83,7 +108,7 @@ public sealed partial class DevicesViewModel : ObservableObject, IDisposable
 
     public void AssignHotkey(DeviceItemViewModel item, HotkeyGesture gesture)
     {
-        HotkeyAssignmentResult result = _coordinator.AssignHotkey(item.Id, item.Name, gesture);
+        HotkeyAssignmentResult result = _coordinator.AssignHotkey(item.Id, item.Name, item.Flow, gesture);
 
         switch (result.Status)
         {
@@ -141,7 +166,7 @@ public sealed partial class DevicesViewModel : ObservableObject, IDisposable
 
     public void ReloadDevices()
     {
-        IReadOnlyList<AudioDeviceInfo> visible = _coordinator.GetVisibleDevices(SearchQuery);
+        IReadOnlyList<AudioDeviceInfo> visible = _coordinator.GetVisibleDevices(_flow, SearchQuery);
         AreHotkeysGloballyDisabled = _coordinator.Settings.DisableHotkeys;
 
         Devices.Clear();
@@ -162,6 +187,28 @@ public sealed partial class DevicesViewModel : ObservableObject, IDisposable
         _loc.LanguageChanged -= OnLanguageChanged;
     }
 
+    private void UpdateLocalizedLabels()
+    {
+        if (_flow == AudioDeviceFlow.Capture)
+        {
+            PageTitle = _loc["Devices.CaptureTitle"];
+            PageSubtitle = _loc["Devices.CaptureSubtitle"];
+            SearchPlaceholder = _loc["Devices.CaptureSearchPlaceholder"];
+            EmptyTitle = _loc["Devices.CaptureEmptyTitle"];
+            EmptySubtitle = _loc["Devices.CaptureEmptySubtitle"];
+            EmptyIcon = SymbolRegular.MicOff24;
+        }
+        else
+        {
+            PageTitle = _loc["Devices.PlaybackTitle"];
+            PageSubtitle = _loc["Devices.PlaybackSubtitle"];
+            SearchPlaceholder = _loc["Devices.PlaybackSearchPlaceholder"];
+            EmptyTitle = _loc["Devices.PlaybackEmptyTitle"];
+            EmptySubtitle = _loc["Devices.PlaybackEmptySubtitle"];
+            EmptyIcon = SymbolRegular.SpeakerOff24;
+        }
+    }
+
     private void OnCoordinatorChanged(object? sender, EventArgs e)
     {
         _dispatcher.BeginInvoke(ReloadDevices);
@@ -172,6 +219,7 @@ public sealed partial class DevicesViewModel : ObservableObject, IDisposable
         _dispatcher.BeginInvoke(() =>
         {
             IsBannerOpen = false;
+            UpdateLocalizedLabels();
             ReloadDevices();
         });
     }

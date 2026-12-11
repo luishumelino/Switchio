@@ -35,7 +35,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void SaveAndLoad_RoundTripsAllPropertiesAndUnlimitedBindings()
+    public void SaveAndLoad_RoundTripsAllPropertiesAndMixedPlaybackCaptureBindings()
     {
         JsonSettingsStore store = new(_settingsPath);
         AppSettings original = new()
@@ -53,10 +53,12 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         for (int i = 0; i < 12; i++)
         {
+            AudioDeviceFlow flow = i % 2 == 0 ? AudioDeviceFlow.Playback : AudioDeviceFlow.Capture;
             original.Hotkeys.Add(new DeviceHotkeyBinding(
                 DeviceId: $"dev-{i}",
                 LastKnownDeviceName: $"Audio Device {i}",
-                Gesture: new HotkeyGesture(HotkeyModifiers.Control | HotkeyModifiers.Alt, 0x30 + (i % 10) + (i >= 10 ? 0x11 : 0))));
+                Gesture: new HotkeyGesture(HotkeyModifiers.Control | HotkeyModifiers.Alt, 0x30 + (i % 10) + (i >= 10 ? 0x11 : 0)),
+                Flow: flow));
         }
 
         store.Save(original);
@@ -72,10 +74,43 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.False(loaded.SwitchCommunicationsDevice);
         Assert.Equal(AppLanguage.PortugueseBrazil, loaded.Language);
         Assert.Equal(12, loaded.Hotkeys.Count);
+        Assert.Equal(AudioDeviceFlow.Playback, loaded.Hotkeys[0].Flow);
+        Assert.Equal(AudioDeviceFlow.Capture, loaded.Hotkeys[1].Flow);
         Assert.Equal("Audio Device 11", loaded.Hotkeys[11].LastKnownDeviceName);
 
         // Verify no leftover temp files remain after atomic move.
         Assert.Empty(Directory.GetFiles(_tempDirectory, "*.tmp"));
+    }
+
+    [Fact]
+    public void Load_LegacyV01JsonWithoutFlowProperty_DefaultsToPlaybackAndInfersCaptureEndpointIds()
+    {
+        Directory.CreateDirectory(_tempDirectory);
+        string legacyJson = """
+        {
+          "closeBehavior": "minimizeToTray",
+          "hotkeys": [
+            {
+              "deviceId": "{0.0.0.00000000}.{11111111-1111-1111-1111-111111111111}",
+              "lastKnownDeviceName": "Headphones",
+              "gesture": { "modifiers": "control", "virtualKey": 48 }
+            },
+            {
+              "deviceId": "{0.0.1.00000000}.{22222222-2222-2222-2222-222222222222}",
+              "lastKnownDeviceName": "USB Mic",
+              "gesture": { "modifiers": "control", "virtualKey": 49 }
+            }
+          ]
+        }
+        """;
+        File.WriteAllText(_settingsPath, legacyJson);
+
+        JsonSettingsStore store = new(_settingsPath);
+        AppSettings loaded = store.Load();
+
+        Assert.Equal(2, loaded.Hotkeys.Count);
+        Assert.Equal(AudioDeviceFlow.Playback, loaded.Hotkeys[0].Flow);
+        Assert.Equal(AudioDeviceFlow.Capture, loaded.Hotkeys[1].Flow);
     }
 
     [Fact]

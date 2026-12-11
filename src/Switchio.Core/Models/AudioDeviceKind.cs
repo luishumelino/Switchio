@@ -1,7 +1,7 @@
 namespace Switchio.Core.Models;
 
 /// <summary>
-/// Categorizes an audio output endpoint for icon presentation.
+/// Categorizes an audio endpoint for icon presentation.
 /// </summary>
 public enum AudioDeviceKind
 {
@@ -12,5 +12,6 @@ public enum AudioDeviceKind
     Monitor,
     Bluetooth,
     Usb,
-    Spdif
+    Spdif,
+    Microphone
 }

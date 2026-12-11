@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+### Added
+- Full support for **Microphones (Audio Capture / Input devices)** alongside Audio Outputs using the same unlimited global hotkeys, real-time detection, visibility filters, and Windows Core Audio switching.
+- Dedicated **Microphones** tab in the left navigation rail and live default microphone indicator in the status card.
+- Separate **Audio Outputs** and **Microphones** sections in the System Tray context menu for quick switching.
+- Distinct microphone icons and OSD toast titles when switching or failing to switch a microphone via hotkey.
+- Backward-compatible settings migration inferring `Capture` flow for existing `{0.0.1.*` endpoint bindings.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added

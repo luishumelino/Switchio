@@ -3,7 +3,7 @@ using Switchio.Core.Models;
 namespace Switchio.Core.Services;
 
 /// <summary>
-/// Filters, enriches with remembered disconnected devices, and sorts playback devices for UI presentation.
+/// Filters by flow and visibility settings, enriches with remembered disconnected devices, and sorts endpoints.
 /// </summary>
 public static class DeviceFilterService
 {
@@ -11,6 +11,7 @@ public static class DeviceFilterService
         IReadOnlyList<AudioDeviceInfo> enumeratedDevices,
         IReadOnlyList<DeviceHotkeyBinding> savedBindings,
         AppSettings settings,
+        AudioDeviceFlow flow,
         string? searchQuery = null)
     {
         ArgumentNullException.ThrowIfNull(enumeratedDevices);
@@ -28,6 +29,11 @@ public static class DeviceFilterService
 
         foreach (AudioDeviceInfo device in enumeratedDevices)
         {
+            if (device.Flow != flow)
+            {
+                continue;
+            }
+
             knownIds.Add(device.Id);
 
             if (ShouldIncludeState(device.State, settings))
@@ -40,7 +46,7 @@ public static class DeviceFilterService
         {
             foreach (DeviceHotkeyBinding binding in savedBindings)
             {
-                if (knownIds.Contains(binding.DeviceId))
+                if (binding.Flow != flow || knownIds.Contains(binding.DeviceId))
                 {
                     continue;
                 }
@@ -51,8 +57,9 @@ public static class DeviceFilterService
                     Name: binding.LastKnownDeviceName,
                     Description: string.Empty,
                     State: AudioDeviceState.NotPresent,
-                    Kind: AudioDeviceKind.Unknown,
-                    IsDefaultPlayback: false,
+                    Kind: flow == AudioDeviceFlow.Capture ? AudioDeviceKind.Microphone : AudioDeviceKind.Unknown,
+                    Flow: flow,
+                    IsDefault: false,
                     IsDefaultCommunications: false));
             }
         }
@@ -66,7 +73,7 @@ public static class DeviceFilterService
         }
 
         return result
-            .OrderByDescending(d => d.IsDefaultPlayback)
+            .OrderByDescending(d => d.IsDefault)
             .ThenBy(d => GetStateSortOrder(d.State))
             .ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();

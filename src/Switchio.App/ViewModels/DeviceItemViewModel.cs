@@ -35,7 +35,9 @@ public sealed class DeviceItemViewModel
 
     public AudioDeviceKind Kind => Device.Kind;
 
-    public bool IsDefaultPlayback => Device.IsDefaultPlayback;
+    public AudioDeviceFlow Flow => Device.Flow;
+
+    public bool IsDefault => Device.IsDefault;
 
     public bool IsDefaultCommunications => Device.IsDefaultCommunications;
 
@@ -43,7 +45,7 @@ public sealed class DeviceItemViewModel
 
     public bool IsUnavailable => !Device.IsActive;
 
-    public bool CanSwitch => Device.IsActive && !Device.IsDefaultPlayback;
+    public bool CanSwitch => Device.IsActive && !Device.IsDefault;
 
     public HotkeyGesture? AssignedHotkey { get; }
 

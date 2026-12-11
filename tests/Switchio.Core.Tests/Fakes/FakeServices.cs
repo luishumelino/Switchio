@@ -26,10 +26,10 @@ internal sealed class FakeAudioDeviceService : IAudioDeviceService
         DevicesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public IReadOnlyList<AudioDeviceInfo> GetPlaybackDevices(bool includeDisabled, bool includeDisconnected)
+    public IReadOnlyList<AudioDeviceInfo> GetDevices(AudioDeviceFlow flow, bool includeDisabled, bool includeDisconnected)
     {
         return _devices
-            .Where(d => d.State switch
+            .Where(d => d.Flow == flow && d.State switch
             {
                 AudioDeviceState.Active => true,
                 AudioDeviceState.Disabled => includeDisabled,
@@ -39,12 +39,12 @@ internal sealed class FakeAudioDeviceService : IAudioDeviceService
             .ToList();
     }
 
-    public AudioDeviceInfo? GetDefaultPlaybackDevice()
+    public AudioDeviceInfo? GetDefaultDevice(AudioDeviceFlow flow)
     {
-        return _devices.FirstOrDefault(d => d.IsDefaultPlayback && d.IsActive);
+        return _devices.FirstOrDefault(d => d.Flow == flow && d.IsDefault && d.IsActive);
     }
 
-    public bool SetDefaultPlaybackDevice(string deviceId, bool includeCommunications)
+    public bool SetDefaultDevice(string deviceId, bool includeCommunications)
     {
         SwitchCalls.Add((deviceId, includeCommunications));
 
@@ -62,14 +62,21 @@ internal sealed class FakeAudioDeviceService : IAudioDeviceService
             return false;
         }
 
+        AudioDeviceFlow targetFlow = _devices[targetIndex].Flow;
+
         for (int i = 0; i < _devices.Count; i++)
         {
             AudioDeviceInfo item = _devices[i];
+            if (item.Flow != targetFlow)
+            {
+                continue;
+            }
+
             bool isTarget = i == targetIndex;
 
             _devices[i] = item with
             {
-                IsDefaultPlayback = isTarget,
+                IsDefault = isTarget,
                 IsDefaultCommunications = includeCommunications ? isTarget : item.IsDefaultCommunications
             };
         }

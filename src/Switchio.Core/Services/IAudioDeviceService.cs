@@ -3,15 +3,15 @@ using Switchio.Core.Models;
 namespace Switchio.Core.Services;
 
 /// <summary>
-/// Enumerates and switches Windows audio playback endpoints.
+/// Enumerates and switches Windows audio playback and capture (microphone) endpoints.
 /// </summary>
 public interface IAudioDeviceService : IDisposable
 {
     event EventHandler? DevicesChanged;
 
-    IReadOnlyList<AudioDeviceInfo> GetPlaybackDevices(bool includeDisabled, bool includeDisconnected);
+    IReadOnlyList<AudioDeviceInfo> GetDevices(AudioDeviceFlow flow, bool includeDisabled, bool includeDisconnected);
 
-    AudioDeviceInfo? GetDefaultPlaybackDevice();
+    AudioDeviceInfo? GetDefaultDevice(AudioDeviceFlow flow);
 
-    bool SetDefaultPlaybackDevice(string deviceId, bool includeCommunications);
+    bool SetDefaultDevice(string deviceId, bool includeCommunications);
 }

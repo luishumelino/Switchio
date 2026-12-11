@@ -7,21 +7,21 @@
 
 [English](README.md) | **Português (Brasil)**
 
-**Switchio** é um utilitário nativo e leve para **Windows 11** criado para trocar a saída de áudio padrão do sistema instantaneamente por meio de **atalhos globais de teclado ilimitados (hotkeys)**.
+**Switchio** é um utilitário nativo e leve para **Windows 11** criado para trocar suas **saídas de áudio e microfones padrão** do sistema instantaneamente por meio de **atalhos globais de teclado ilimitados (hotkeys)**.
 
-Por exemplo: associe `Ctrl + 0` ao seu fone de ouvido, `Ctrl + 1` ao alto-falante do monitor, `Ctrl + 2` às caixas de som e quantos outros atalhos desejar para todos os dispositivos conectados.
+Por exemplo: associe `Ctrl + 0` ao seu fone de ouvido, `Ctrl + 1` ao alto-falante do monitor, `Ctrl + Shift + 1` ao microfone de mesa, `Ctrl + Shift + 2` ao microfone do headset e quantos outros atalhos desejar para todos os dispositivos conectados.
 
 ---
 
 ## Funcionalidades
 
-- **Detecção Automática em Tempo Real**: Descobre automaticamente todas as saídas de áudio via Windows Core Audio API (`IMMDeviceEnumerator`) e atualiza a lista ao vivo (`IMMNotificationClient`) quando dispositivos são conectados, desconectados, habilitados, desabilitados ou trocados fora do app.
-- **Hotkeys Globais Ilimitadas**: Configure quantos atalhos globais quiser para quantos dispositivos existirem usando `RegisterHotKey` do Win32. Os vínculos são salvos pelo ID do dispositivo no Windows para que fones USB e Bluetooth mantenham seus atalhos ao reconectar.
-- **Gravador Interativo de Atalhos e Proteção contra Conflitos**: Clique na caixa de atalho de qualquer dispositivo e pressione a combinação desejada. O Switchio impede atalhos duplicados internamente e avisa se o Windows relatar conflito com outro aplicativo.
+- **Detecção Automática de Saídas e Microfones**: Descobre automaticamente todas as saídas de áudio (`eRender`) e microfones (`eCapture`) via Windows Core Audio API (`IMMDeviceEnumerator`) e atualiza as listas ao vivo (`IMMNotificationClient`) quando dispositivos são conectados, desconectados, habilitados, desabilitados ou trocados fora do app.
+- **Hotkeys Globais Ilimitadas**: Configure quantos atalhos globais quiser tanto para **Saídas de Áudio** quanto para **Microfones** usando `RegisterHotKey` do Win32. Os vínculos são salvos pelo ID do dispositivo no Windows para que fones e microfones USB/Bluetooth mantenham seus atalhos ao reconectar.
+- **Gravador Interativo de Atalhos e Proteção contra Conflitos**: Clique na caixa de atalho de qualquer dispositivo e pressione a combinação desejada. O Switchio impede atalhos duplicados entre saídas e microfones e avisa se o Windows relatar conflito com outro aplicativo.
 - **Visual Nativo do Windows 11**: Desenvolvido em WPF com `WPF-UI` (Fluent Design), efeito Mica, cantos arredondados e acompanhamento automático do tema Claro/Escuro/Alto Contraste do sistema.
-- **Notificação OSD Discreta**: Aviso flutuante opcional no canto inferior direito confirmando a nova saída de áudio sem roubar o foco de jogos ou aplicativos em tela cheia.
-- **Troca do Dispositivo de Comunicação Padrão**: Opção para atualizar simultaneamente a saída padrão de comunicação (`eCommunications`) usada por Discord, Teams e chamadas de voz.
-- **Bandeja do Sistema (System Tray)**: Menu rápido para trocar a saída de áudio, pausar/reativar hotkeys, abrir a janela ou encerrar o aplicativo de fato.
+- **Notificação OSD Discreta**: Aviso flutuante opcional no canto inferior direito confirmando a nova saída ou microfone ativo sem roubar o foco de jogos ou aplicativos em tela cheia.
+- **Troca do Dispositivo de Comunicação Padrão**: Opção para atualizar simultaneamente o dispositivo padrão de comunicação (`eCommunications`) usado por Discord, Teams e chamadas de voz.
+- **Bandeja do Sistema (System Tray)**: Menu rápido para trocar saídas de áudio e microfones, pausar/reativar hotkeys, abrir a janela ou encerrar o aplicativo de fato.
 - **Instância Única**: Abrir o executável novamente traz a janela já em execução para primeiro plano.
 - **Interface Bilíngue (PT-BR / EN)**: Alterne ao vivo entre Português (Brasil), English ou detecção automática pelo idioma do Windows.
 
@@ -36,11 +36,11 @@ Por exemplo: associe `Ctrl + 0` ao seu fone de ouvido, `Ctrl + 1` ao alto-falant
 
 ## Como Usar
 
-1. Abra o **Switchio**. Todos os dispositivos de saída ativos aparecem listados automaticamente na aba **Dispositivos**.
-2. Clique no campo de atalho ao lado do dispositivo desejado (**Clique para gravar atalho**) e pressione a combinação desejada, como `Ctrl + 0` ou `Ctrl + Alt + 1`.
+1. Abra o **Switchio**. Todos os dispositivos ativos aparecem listados automaticamente nas abas **Saídas de Áudio** e **Microfones**.
+2. Clique no campo de atalho ao lado da saída ou microfone desejado (**Clique para gravar atalho**) e pressione a combinação desejada, como `Ctrl + 0` ou `Ctrl + Alt + 1`.
    - Pressione **Esc** para cancelar a gravação.
    - Pressione **Backspace** / **Delete** ou clique no ícone **×** para remover o atalho.
-3. Pressione o atalho em qualquer lugar do Windows — mesmo minimizado na bandeja ou dentro de outro programa — para trocar a saída de áudio imediatamente.
+3. Pressione o atalho em qualquer lugar do Windows — mesmo minimizado na bandeja ou dentro de outro programa — para trocar a saída de áudio ou o microfone imediatamente.
 4. Você também pode clicar em **Definir padrão** ou trocar pelo menu do ícone na bandeja do sistema.
 
 ---
@@ -56,10 +56,10 @@ Todas as alterações feitas na aba **Configurações** são salvas automaticame
 | **Ao fechar a janela** | Escolhe entre **Minimizar para a bandeja do sistema** ou **Fechar o programa**. | Minimizar para a bandeja |
 | **Idioma** | **Automático (idioma do Windows)**, **Português (Brasil)** ou **English**. | Automático |
 | **Desabilitar hotkeys** | Suspende temporariamente todos os atalhos globais sem apagar os atalhos salvos. | Desativado |
-| **Mostrar notificação ao trocar** | Exibe um aviso discreto no estilo Windows 11 ao trocar a saída por atalho. | Ativado |
+| **Mostrar notificação ao trocar** | Exibe um aviso discreto no estilo Windows 11 ao trocar saídas de áudio ou microfones por atalho. | Ativado |
 | **Trocar também dispositivo de Comunicação Padrão** | Atualiza também `eCommunications` junto com `eConsole` e `eMultimedia`. | Ativado |
-| **Mostrar dispositivos desabilitados** | Exibe saídas desabilitadas nas configurações de Som do Windows. | Desativado |
-| **Mostrar dispositivos desconectados** | Exibe dispositivos desconectados e dispositivos lembrados com atalhos salvos. | Desativado |
+| **Mostrar dispositivos desabilitados** | Exibe saídas e microfones desabilitados nas configurações de Som do Windows. | Desativado |
+| **Mostrar dispositivos desconectados** | Exibe saídas/microfones desconectados e dispositivos lembrados com atalhos salvos. | Desativado |
 
 ---
 

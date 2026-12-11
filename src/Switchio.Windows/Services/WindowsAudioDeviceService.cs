@@ -7,7 +7,8 @@ namespace Switchio.Windows.Services;
 
 /// <summary>
 /// Windows Core Audio implementation of <see cref="IAudioDeviceService"/>.
-/// Enumerates playback devices, watches endpoint changes in real time, and switches defaults via IPolicyConfig.
+/// Enumerates playback and capture (microphone) devices, watches endpoint changes in real time,
+/// and switches defaults via IPolicyConfig.
 /// </summary>
 public sealed class WindowsAudioDeviceService : IAudioDeviceService
 {
@@ -36,12 +37,14 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
 
     public event EventHandler? DevicesChanged;
 
-    public IReadOnlyList<AudioDeviceInfo> GetPlaybackDevices(bool includeDisabled, bool includeDisconnected)
+    public IReadOnlyList<AudioDeviceInfo> GetDevices(AudioDeviceFlow flow, bool includeDisabled, bool includeDisconnected)
     {
         if (_disposed || _enumerator is null)
         {
             return [];
         }
+
+        EDataFlow nativeFlow = flow == AudioDeviceFlow.Capture ? EDataFlow.eCapture : EDataFlow.eRender;
 
         uint stateMask = CoreAudioConstants.DEVICE_STATE_ACTIVE;
         if (includeDisabled)
@@ -54,15 +57,15 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
             stateMask |= CoreAudioConstants.DEVICE_STATE_UNPLUGGED | CoreAudioConstants.DEVICE_STATE_NOTPRESENT;
         }
 
-        string? defaultPlaybackId = GetDefaultEndpointId(_enumerator, ERole.eConsole);
-        string? defaultCommunicationsId = GetDefaultEndpointId(_enumerator, ERole.eCommunications);
+        string? defaultDeviceId = GetDefaultEndpointId(_enumerator, nativeFlow, ERole.eConsole);
+        string? defaultCommunicationsId = GetDefaultEndpointId(_enumerator, nativeFlow, ERole.eCommunications);
 
         List<AudioDeviceInfo> devices = [];
         IMMDeviceCollection? collection = null;
 
         try
         {
-            int hr = _enumerator.EnumAudioEndpoints(EDataFlow.eRender, stateMask, out collection);
+            int hr = _enumerator.EnumAudioEndpoints(nativeFlow, stateMask, out collection);
             if (hr != CoreAudioConstants.S_OK || collection is null)
             {
                 return devices;
@@ -120,9 +123,9 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
                         : friendlyName.Trim();
 
                     string description = BuildDescription(name, interfaceName, deviceDesc);
-                    AudioDeviceKind kind = InferDeviceKind(formFactor, name, description);
+                    AudioDeviceKind kind = InferDeviceKind(flow, formFactor, name, description);
 
-                    bool isDefaultPlayback = string.Equals(id, defaultPlaybackId, StringComparison.OrdinalIgnoreCase);
+                    bool isDefault = string.Equals(id, defaultDeviceId, StringComparison.OrdinalIgnoreCase);
                     bool isDefaultComms = string.Equals(id, defaultCommunicationsId, StringComparison.OrdinalIgnoreCase);
 
                     devices.Add(new AudioDeviceInfo(
@@ -131,7 +134,8 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
                         Description: description,
                         State: state,
                         Kind: kind,
-                        IsDefaultPlayback: isDefaultPlayback,
+                        Flow: flow,
+                        IsDefault: isDefault,
                         IsDefaultCommunications: isDefaultComms));
                 }
                 catch
@@ -153,13 +157,13 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
         return devices;
     }
 
-    public AudioDeviceInfo? GetDefaultPlaybackDevice()
+    public AudioDeviceInfo? GetDefaultDevice(AudioDeviceFlow flow)
     {
-        return GetPlaybackDevices(includeDisabled: false, includeDisconnected: false)
-            .FirstOrDefault(d => d.IsDefaultPlayback);
+        return GetDevices(flow, includeDisabled: false, includeDisconnected: false)
+            .FirstOrDefault(d => d.IsDefault);
     }
 
-    public bool SetDefaultPlaybackDevice(string deviceId, bool includeCommunications)
+    public bool SetDefaultDevice(string deviceId, bool includeCommunications)
     {
         if (_disposed || string.IsNullOrWhiteSpace(deviceId))
         {
@@ -267,12 +271,12 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
         DevicesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static string? GetDefaultEndpointId(IMMDeviceEnumerator enumerator, ERole role)
+    private static string? GetDefaultEndpointId(IMMDeviceEnumerator enumerator, EDataFlow dataFlow, ERole role)
     {
         IMMDevice? endpoint = null;
         try
         {
-            int hr = enumerator.GetDefaultAudioEndpoint(EDataFlow.eRender, role, out endpoint);
+            int hr = enumerator.GetDefaultAudioEndpoint(dataFlow, role, out endpoint);
             if (hr != CoreAudioConstants.S_OK || endpoint is null)
             {
                 return null;
@@ -357,7 +361,11 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
         return string.Empty;
     }
 
-    private static AudioDeviceKind InferDeviceKind(EndpointFormFactor formFactor, string name, string description)
+    private static AudioDeviceKind InferDeviceKind(
+        AudioDeviceFlow flow,
+        EndpointFormFactor formFactor,
+        string name,
+        string description)
     {
         string combined = $"{name} {description}";
 
@@ -368,6 +376,22 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
             combined.Contains("buds", StringComparison.OrdinalIgnoreCase))
         {
             return AudioDeviceKind.Bluetooth;
+        }
+
+        if (flow == AudioDeviceFlow.Capture)
+        {
+            if (formFactor is EndpointFormFactor.Headset or EndpointFormFactor.Handset ||
+                combined.Contains("headset", StringComparison.OrdinalIgnoreCase))
+            {
+                return AudioDeviceKind.Headset;
+            }
+
+            if (combined.Contains("usb", StringComparison.OrdinalIgnoreCase))
+            {
+                return AudioDeviceKind.Usb;
+            }
+
+            return AudioDeviceKind.Microphone;
         }
 
         switch (formFactor)
@@ -434,7 +458,7 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
 
         public void OnDefaultDeviceChanged(EDataFlow flow, ERole role, string pwstrDefaultDeviceId)
         {
-            if (flow == EDataFlow.eRender)
+            if (flow is EDataFlow.eRender or EDataFlow.eCapture)
             {
                 owner.ScheduleNotification();
             }

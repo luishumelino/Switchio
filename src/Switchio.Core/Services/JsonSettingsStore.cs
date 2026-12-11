@@ -114,30 +114,22 @@ public sealed class JsonSettingsStore : ISettingsStore
                 continue;
             }
 
-            string normalizedName = string.IsNullOrWhiteSpace(binding.LastKnownDeviceName)
-                ? binding.DeviceId
-                : binding.LastKnownDeviceName.Trim();
-
-            byDevice[binding.DeviceId] = binding with { LastKnownDeviceName = normalizedName };
+            byDevice[binding.DeviceId] = NormalizeBinding(binding);
         }
 
         HashSet<HotkeyGesture> seenGestures = [];
         List<DeviceHotkeyBinding> cleaned = [];
 
-        foreach (DeviceHotkeyBinding binding in copy.Hotkeys)
+        foreach (DeviceHotkeyBinding? binding in copy.Hotkeys)
         {
-            if (binding is null || string.IsNullOrWhiteSpace(binding.DeviceId))
+            if (binding is null || string.IsNullOrWhiteSpace(binding.DeviceId) || binding.Gesture is null || !binding.Gesture.IsValid)
             {
                 continue;
             }
 
+            DeviceHotkeyBinding normalized = NormalizeBinding(binding);
             if (byDevice.TryGetValue(binding.DeviceId, out DeviceHotkeyBinding? latest) &&
-                latest == (binding with
-                {
-                    LastKnownDeviceName = string.IsNullOrWhiteSpace(binding.LastKnownDeviceName)
-                        ? binding.DeviceId
-                        : binding.LastKnownDeviceName.Trim()
-                }) &&
+                latest == normalized &&
                 seenGestures.Add(latest.Gesture))
             {
                 cleaned.Add(latest);
@@ -146,5 +138,25 @@ public sealed class JsonSettingsStore : ISettingsStore
 
         copy.Hotkeys = cleaned;
         return copy;
+    }
+
+    private static DeviceHotkeyBinding NormalizeBinding(DeviceHotkeyBinding binding)
+    {
+        string normalizedName = string.IsNullOrWhiteSpace(binding.LastKnownDeviceName)
+            ? binding.DeviceId
+            : binding.LastKnownDeviceName.Trim();
+
+        AudioDeviceFlow flow = binding.Flow;
+        if (flow == AudioDeviceFlow.Playback &&
+            binding.DeviceId.StartsWith("{0.0.1.", StringComparison.OrdinalIgnoreCase))
+        {
+            flow = AudioDeviceFlow.Capture;
+        }
+
+        return binding with
+        {
+            LastKnownDeviceName = normalizedName,
+            Flow = flow
+        };
     }
 }

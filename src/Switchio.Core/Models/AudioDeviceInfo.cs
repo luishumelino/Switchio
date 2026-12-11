@@ -1,7 +1,7 @@
 namespace Switchio.Core.Models;
 
 /// <summary>
-/// Immutable snapshot of a Windows audio playback device.
+/// Immutable snapshot of a Windows audio playback or capture device.
 /// </summary>
 public sealed record AudioDeviceInfo(
     string Id,
@@ -9,7 +9,8 @@ public sealed record AudioDeviceInfo(
     string Description,
     AudioDeviceState State,
     AudioDeviceKind Kind,
-    bool IsDefaultPlayback,
+    AudioDeviceFlow Flow,
+    bool IsDefault,
     bool IsDefaultCommunications)
 {
     public bool IsActive => State == AudioDeviceState.Active;

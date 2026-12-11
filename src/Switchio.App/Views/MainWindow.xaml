@@ -7,10 +7,10 @@
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:views="clr-namespace:Switchio.App.Views"
   Title="Switchio"
-  Width="940"
-  Height="650"
+  Width="960"
+  Height="670"
   MinWidth="760"
-  MinHeight="520"
+  MinHeight="540"
   ExtendsContentIntoTitleBar="True"
   Icon="pack://application:,,,/Assets/switchio.ico"
   WindowBackdropType="Mica"
@@ -86,7 +86,7 @@
     <!-- Main Shell -->
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="228" />
+        <ColumnDefinition Width="236" />
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
@@ -105,8 +105,8 @@
           <StackPanel Grid.Row="0" Margin="0,4,0,0">
             <RadioButton
               GroupName="MainNav"
-              IsChecked="{Binding IsDevicesTabSelected, Mode=OneWay}"
-              Click="OnDevicesNavClick"
+              IsChecked="{Binding IsPlaybackTabSelected, Mode=OneWay}"
+              Click="OnPlaybackNavClick"
               Style="{StaticResource FluentNavRadioStyle}">
               <StackPanel Orientation="Horizontal">
                 <ui:SymbolIcon
@@ -118,7 +118,26 @@
                   VerticalAlignment="Center"
                   FontSize="13.5"
                   FontWeight="Medium"
-                  Text="{Binding [Nav.Devices], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+                  Text="{Binding [Nav.Playback], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+              </StackPanel>
+            </RadioButton>
+
+            <RadioButton
+              GroupName="MainNav"
+              IsChecked="{Binding IsCaptureTabSelected, Mode=OneWay}"
+              Click="OnCaptureNavClick"
+              Style="{StaticResource FluentNavRadioStyle}">
+              <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon
+                  Margin="0,0,12,0"
+                  VerticalAlignment="Center"
+                  FontSize="17"
+                  Symbol="Mic24" />
+                <TextBlock
+                  VerticalAlignment="Center"
+                  FontSize="13.5"
+                  FontWeight="Medium"
+                  Text="{Binding [Nav.Capture], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
               </StackPanel>
             </RadioButton>
 
@@ -142,7 +161,7 @@
             </RadioButton>
           </StackPanel>
 
-          <!-- Bottom Live Output & Hotkeys Status Card -->
+          <!-- Bottom Live Outputs, Microphone & Hotkeys Status Card -->
           <Border
             Grid.Row="1"
             Padding="12"
@@ -160,9 +179,22 @@
                 FontSize="12.5"
                 FontWeight="SemiBold"
                 Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                Text="{Binding CurrentDefaultDeviceName}"
+                Text="{Binding CurrentDefaultOutputName}"
                 TextTrimming="CharacterEllipsis"
-                ToolTip="{Binding CurrentDefaultDeviceName}" />
+                ToolTip="{Binding CurrentDefaultOutputName}" />
+
+              <TextBlock
+                FontSize="11"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                Text="{Binding [Nav.CurrentInput], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+              <TextBlock
+                Margin="0,2,0,8"
+                FontSize="12.5"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                Text="{Binding CurrentDefaultInputName}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding CurrentDefaultInputName}" />
 
               <Border
                 Height="1"
@@ -195,8 +227,11 @@
 
       <!-- Right Content Area -->
       <Grid Grid.Column="1">
-        <Grid Visibility="{Binding IsDevicesTabSelected, Converter={StaticResource BoolToVis}}">
-          <views:DevicesView DataContext="{Binding Devices}" />
+        <Grid Visibility="{Binding IsPlaybackTabSelected, Converter={StaticResource BoolToVis}}">
+          <views:DevicesView DataContext="{Binding PlaybackDevices}" />
+        </Grid>
+        <Grid Visibility="{Binding IsCaptureTabSelected, Converter={StaticResource BoolToVis}}">
+          <views:DevicesView DataContext="{Binding CaptureDevices}" />
         </Grid>
         <Grid Visibility="{Binding IsSettingsTabSelected, Converter={StaticResource BoolToVis}}">
           <views:SettingsView DataContext="{Binding Settings}" />

@@ -2,12 +2,13 @@ using System;
 using System.Windows.Threading;
 using Switchio.App.Views;
 using Switchio.Core.Localization;
+using Switchio.Core.Models;
 using Switchio.Core.Services;
 
 namespace Switchio.App.Services;
 
 /// <summary>
-/// Displays a non-activating Windows 11 OSD toast when switching outputs via hotkey.
+/// Displays a non-activating Windows 11 OSD toast when switching outputs or microphones via hotkey.
 /// </summary>
 public sealed class OsdNotificationService : IDisposable
 {
@@ -47,24 +48,23 @@ public sealed class OsdNotificationService : IDisposable
 
     private void OnDeviceSwitched(object? sender, DeviceSwitchedEventArgs e)
     {
-        if (_disposed || !_coordinator.Settings.ShowSwitchNotification)
+        if (_disposed || !_coordinator.Settings.ShowSwitchNotification || e.TriggeredBy is null)
         {
             return;
         }
 
-        // Show OSD notification when triggered by a global hotkey (or keep unobtrusive).
-        if (e.TriggeredBy is null)
-        {
-            return;
-        }
+        string title = e.Device.Flow == AudioDeviceFlow.Capture
+            ? _loc["Osd.CaptureSwitchedTitle"]
+            : _loc["Osd.PlaybackSwitchedTitle"];
 
         _dispatcher.BeginInvoke(() =>
         {
             EnsureWindow().ShowSuccess(
-                title: _loc["Osd.SwitchedTitle"],
+                title: title,
                 deviceName: e.Device.Name,
                 hotkeyLabel: e.TriggeredBy.ToDisplayString(),
-                deviceKind: e.Device.Kind);
+                deviceKind: e.Device.Kind,
+                deviceFlow: e.Device.Flow);
         });
     }
 
@@ -75,10 +75,14 @@ public sealed class OsdNotificationService : IDisposable
             return;
         }
 
+        string title = e.Flow == AudioDeviceFlow.Capture
+            ? _loc["Osd.CaptureSwitchFailedTitle"]
+            : _loc["Osd.PlaybackSwitchFailedTitle"];
+
         _dispatcher.BeginInvoke(() =>
         {
             EnsureWindow().ShowError(
-                title: _loc["Osd.SwitchFailedTitle"],
+                title: title,
                 message: _loc.Format("Osd.DeviceUnavailable", e.DeviceName),
                 hotkeyLabel: e.TriggeredBy.ToDisplayString());
         });

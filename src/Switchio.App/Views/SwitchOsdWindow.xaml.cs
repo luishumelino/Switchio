@@ -26,11 +26,16 @@ public partial class SwitchOsdWindow : Window
         _hideTimer.Tick += OnHideTimerTick;
     }
 
-    public void ShowSuccess(string title, string deviceName, string hotkeyLabel, AudioDeviceKind deviceKind)
+    public void ShowSuccess(
+        string title,
+        string deviceName,
+        string hotkeyLabel,
+        AudioDeviceKind deviceKind,
+        AudioDeviceFlow deviceFlow = AudioDeviceFlow.Playback)
     {
         TitleText.Text = title;
         BodyText.Text = deviceName;
-        OsdIcon.Symbol = AudioDeviceKindToSymbolConverter.Resolve(deviceKind, AudioDeviceState.Active);
+        OsdIcon.Symbol = AudioDeviceKindToSymbolConverter.Resolve(deviceKind, AudioDeviceState.Active, deviceFlow);
 
         if (TryFindResource("AccentFillColorDefaultBrush") is Brush accentBrush)
         {

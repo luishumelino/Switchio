@@ -32,15 +32,20 @@ public sealed class DeviceSwitchedEventArgs(AudioDeviceInfo device, HotkeyGestur
     public HotkeyGesture? TriggeredBy { get; } = triggeredBy;
 }
 
-public sealed class DeviceSwitchFailedEventArgs(string deviceId, string deviceName, HotkeyGesture? triggeredBy) : EventArgs
+public sealed class DeviceSwitchFailedEventArgs(
+    string deviceId,
+    string deviceName,
+    AudioDeviceFlow flow,
+    HotkeyGesture? triggeredBy) : EventArgs
 {
     public string DeviceId { get; } = deviceId;
     public string DeviceName { get; } = deviceName;
+    public AudioDeviceFlow Flow { get; } = flow;
     public HotkeyGesture? TriggeredBy { get; } = triggeredBy;
 }
 
 /// <summary>
-/// Coordinates audio device enumeration, global hotkey registration, switching, settings persistence, and localization.
+/// Coordinates audio playback and capture device enumeration, global hotkeys, switching, settings, and localization.
 /// </summary>
 public sealed class SwitchioCoordinator : IDisposable
 {
@@ -131,38 +136,38 @@ public sealed class SwitchioCoordinator : IDisposable
         DevicesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public IReadOnlyList<AudioDeviceInfo> GetVisibleDevices(string? searchQuery = null)
+    public IReadOnlyList<AudioDeviceInfo> GetVisibleDevices(AudioDeviceFlow flow, string? searchQuery = null)
     {
         ThrowIfDisposed();
 
         lock (_syncRoot)
         {
-            return DeviceFilterService.FilterAndSort(_enumeratedDevices, _settings.Hotkeys, _settings, searchQuery);
+            return DeviceFilterService.FilterAndSort(_enumeratedDevices, _settings.Hotkeys, _settings, flow, searchQuery);
         }
     }
 
-    public IReadOnlyList<AudioDeviceInfo> GetActiveDevices()
+    public IReadOnlyList<AudioDeviceInfo> GetActiveDevices(AudioDeviceFlow flow)
     {
         ThrowIfDisposed();
 
         lock (_syncRoot)
         {
             return _enumeratedDevices
-                .Where(d => d.IsActive)
-                .OrderByDescending(d => d.IsDefaultPlayback)
+                .Where(d => d.Flow == flow && d.IsActive)
+                .OrderByDescending(d => d.IsDefault)
                 .ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
         }
     }
 
-    public AudioDeviceInfo? GetCurrentDefaultPlaybackDevice()
+    public AudioDeviceInfo? GetCurrentDefaultDevice(AudioDeviceFlow flow)
     {
         ThrowIfDisposed();
 
         lock (_syncRoot)
         {
-            return _enumeratedDevices.FirstOrDefault(d => d.IsDefaultPlayback && d.IsActive)
-                ?? _audioDeviceService.GetDefaultPlaybackDevice();
+            return _enumeratedDevices.FirstOrDefault(d => d.Flow == flow && d.IsDefault && d.IsActive)
+                ?? _audioDeviceService.GetDefaultDevice(flow);
         }
     }
 
@@ -200,7 +205,11 @@ public sealed class SwitchioCoordinator : IDisposable
         }
     }
 
-    public HotkeyAssignmentResult AssignHotkey(string deviceId, string deviceName, HotkeyGesture gesture)
+    public HotkeyAssignmentResult AssignHotkey(
+        string deviceId,
+        string deviceName,
+        AudioDeviceFlow flow,
+        HotkeyGesture gesture)
     {
         ThrowIfDisposed();
         ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
@@ -235,7 +244,7 @@ public sealed class SwitchioCoordinator : IDisposable
             int existingIndex = _settings.Hotkeys.FindIndex(b =>
                 string.Equals(b.DeviceId, deviceId, StringComparison.OrdinalIgnoreCase));
 
-            DeviceHotkeyBinding updatedBinding = new(deviceId, normalizedName, gesture);
+            DeviceHotkeyBinding updatedBinding = new(deviceId, normalizedName, gesture, flow);
             if (existingIndex >= 0)
             {
                 _settings.Hotkeys[existingIndex] = updatedBinding;
@@ -332,6 +341,7 @@ public sealed class SwitchioCoordinator : IDisposable
         AudioDeviceInfo? targetDevice;
         bool includeCommunications;
         string fallbackName;
+        AudioDeviceFlow fallbackFlow;
 
         lock (_syncRoot)
         {
@@ -340,19 +350,25 @@ public sealed class SwitchioCoordinator : IDisposable
                 string.Equals(d.Id, deviceId, StringComparison.OrdinalIgnoreCase));
             includeCommunications = _settings.SwitchCommunicationsDevice;
             fallbackName = ResolveDeviceDisplayNameCore(deviceId, deviceId);
+            fallbackFlow = ResolveDeviceFlowCore(deviceId);
         }
 
         if (targetDevice is null || !targetDevice.IsActive)
         {
             string unavailableName = targetDevice?.Name ?? fallbackName;
-            DeviceSwitchFailed?.Invoke(this, new DeviceSwitchFailedEventArgs(deviceId, unavailableName, triggeredBy));
+            AudioDeviceFlow unavailableFlow = targetDevice?.Flow ?? fallbackFlow;
+            DeviceSwitchFailed?.Invoke(
+                this,
+                new DeviceSwitchFailedEventArgs(deviceId, unavailableName, unavailableFlow, triggeredBy));
             return new SwitchResult(SwitchStatus.DeviceUnavailable, targetDevice);
         }
 
-        bool switched = _audioDeviceService.SetDefaultPlaybackDevice(targetDevice.Id, includeCommunications);
+        bool switched = _audioDeviceService.SetDefaultDevice(targetDevice.Id, includeCommunications);
         if (!switched)
         {
-            DeviceSwitchFailed?.Invoke(this, new DeviceSwitchFailedEventArgs(targetDevice.Id, targetDevice.Name, triggeredBy));
+            DeviceSwitchFailed?.Invoke(
+                this,
+                new DeviceSwitchFailedEventArgs(targetDevice.Id, targetDevice.Name, targetDevice.Flow, triggeredBy));
             return new SwitchResult(SwitchStatus.Failed, targetDevice);
         }
 
@@ -364,7 +380,7 @@ public sealed class SwitchioCoordinator : IDisposable
                 string.Equals(d.Id, deviceId, StringComparison.OrdinalIgnoreCase))
                 ?? targetDevice with
                 {
-                    IsDefaultPlayback = true,
+                    IsDefault = true,
                     IsDefaultCommunications = includeCommunications || targetDevice.IsDefaultCommunications
                 };
         }
@@ -505,26 +521,43 @@ public sealed class SwitchioCoordinator : IDisposable
 
     private void RefreshDevicesCore()
     {
-        _enumeratedDevices = _audioDeviceService.GetPlaybackDevices(
+        IReadOnlyList<AudioDeviceInfo> playback = _audioDeviceService.GetDevices(
+            AudioDeviceFlow.Playback,
             includeDisabled: _settings.ShowDisabledDevices,
             includeDisconnected: _settings.ShowDisconnectedDevices);
 
-        // Keep LastKnownDeviceName up to date when the device is currently enumerated.
-        bool namesUpdated = false;
+        IReadOnlyList<AudioDeviceInfo> capture = _audioDeviceService.GetDevices(
+            AudioDeviceFlow.Capture,
+            includeDisabled: _settings.ShowDisabledDevices,
+            includeDisconnected: _settings.ShowDisconnectedDevices);
+
+        List<AudioDeviceInfo> combined = new(playback.Count + capture.Count);
+        combined.AddRange(playback);
+        combined.AddRange(capture);
+        _enumeratedDevices = combined;
+
+        // Keep LastKnownDeviceName and Flow up to date when the device is currently enumerated.
+        bool bindingsUpdated = false;
         for (int i = 0; i < _settings.Hotkeys.Count; i++)
         {
             DeviceHotkeyBinding binding = _settings.Hotkeys[i];
             AudioDeviceInfo? match = _enumeratedDevices.FirstOrDefault(d =>
                 string.Equals(d.Id, binding.DeviceId, StringComparison.OrdinalIgnoreCase));
 
-            if (match is not null && !string.Equals(binding.LastKnownDeviceName, match.Name, StringComparison.Ordinal))
+            if (match is not null &&
+                (!string.Equals(binding.LastKnownDeviceName, match.Name, StringComparison.Ordinal) ||
+                 binding.Flow != match.Flow))
             {
-                _settings.Hotkeys[i] = binding with { LastKnownDeviceName = match.Name };
-                namesUpdated = true;
+                _settings.Hotkeys[i] = binding with
+                {
+                    LastKnownDeviceName = match.Name,
+                    Flow = match.Flow
+                };
+                bindingsUpdated = true;
             }
         }
 
-        if (namesUpdated)
+        if (bindingsUpdated)
         {
             _settingsStore.Save(_settings);
         }
@@ -577,6 +610,29 @@ public sealed class SwitchioCoordinator : IDisposable
             string.Equals(b.DeviceId, deviceId, StringComparison.OrdinalIgnoreCase));
 
         return saved?.LastKnownDeviceName ?? fallback;
+    }
+
+    private AudioDeviceFlow ResolveDeviceFlowCore(string deviceId)
+    {
+        AudioDeviceInfo? enumerated = _enumeratedDevices.FirstOrDefault(d =>
+            string.Equals(d.Id, deviceId, StringComparison.OrdinalIgnoreCase));
+
+        if (enumerated is not null)
+        {
+            return enumerated.Flow;
+        }
+
+        DeviceHotkeyBinding? saved = _settings.Hotkeys.FirstOrDefault(b =>
+            string.Equals(b.DeviceId, deviceId, StringComparison.OrdinalIgnoreCase));
+
+        if (saved is not null)
+        {
+            return saved.Flow;
+        }
+
+        return deviceId.StartsWith("{0.0.1.", StringComparison.OrdinalIgnoreCase)
+            ? AudioDeviceFlow.Capture
+            : AudioDeviceFlow.Playback;
     }
 
     private void SyncStartupRegistry(bool enabled)

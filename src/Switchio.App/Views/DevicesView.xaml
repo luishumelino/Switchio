@@ -34,12 +34,12 @@
           FontSize="24"
           FontWeight="SemiBold"
           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-          Text="{Binding [Devices.Title], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+          Text="{Binding PageTitle}" />
         <TextBlock
           Margin="0,4,0,0"
           FontSize="13"
           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-          Text="{Binding [Devices.Subtitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+          Text="{Binding PageSubtitle}"
           TextWrapping="Wrap" />
       </StackPanel>
 
@@ -86,7 +86,7 @@
       Margin="0,0,0,14"
       ClearButtonEnabled="True"
       Icon="{ui:SymbolIcon Search24}"
-      PlaceholderText="{Binding [Devices.SearchPlaceholder], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+      PlaceholderText="{Binding SearchPlaceholder}"
       Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" />
 
     <!-- Devices Scroll Area -->
@@ -108,7 +108,7 @@
                     <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
                     <Setter Property="BorderThickness" Value="1" />
                     <Style.Triggers>
-                      <DataTrigger Binding="{Binding IsDefaultPlayback}" Value="True">
+                      <DataTrigger Binding="{Binding IsDefault}" Value="True">
                         <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                       </DataTrigger>
                     </Style.Triggers>
@@ -134,7 +134,7 @@
                       <Style TargetType="Border">
                         <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
                         <Style.Triggers>
-                          <DataTrigger Binding="{Binding IsDefaultPlayback}" Value="True">
+                          <DataTrigger Binding="{Binding IsDefault}" Value="True">
                             <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                           </DataTrigger>
                         </Style.Triggers>
@@ -150,7 +150,7 @@
                         <Style TargetType="ui:SymbolIcon">
                           <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                           <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsDefaultPlayback}" Value="True">
+                            <DataTrigger Binding="{Binding IsDefault}" Value="True">
                               <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                             </DataTrigger>
                           </Style.Triggers>
@@ -177,7 +177,7 @@
                         VerticalAlignment="Center"
                         Background="{DynamicResource AccentFillColorDefaultBrush}"
                         CornerRadius="10"
-                        Visibility="{Binding IsDefaultPlayback, Converter={StaticResource BoolToVis}}">
+                        Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
                         <TextBlock
                           FontSize="11"
                           FontWeight="SemiBold"
@@ -286,7 +286,7 @@
                       BorderBrush="{DynamicResource SystemFillColorSuccessBrush}"
                       BorderThickness="1"
                       CornerRadius="6"
-                      Visibility="{Binding IsDefaultPlayback, Converter={StaticResource BoolToVis}}">
+                      Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
                       <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
                         <ui:SymbolIcon
                           Margin="0,0,6,0"
@@ -318,20 +318,20 @@
           HorizontalAlignment="Center"
           FontSize="40"
           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-          Symbol="SpeakerOff24" />
+          Symbol="{Binding EmptyIcon}" />
         <TextBlock
           HorizontalAlignment="Center"
           FontSize="15"
           FontWeight="SemiBold"
           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-          Text="{Binding [Devices.EmptyTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+          Text="{Binding EmptyTitle}" />
         <TextBlock
           MaxWidth="420"
           Margin="0,6,0,0"
           HorizontalAlignment="Center"
           FontSize="12.5"
           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-          Text="{Binding [Devices.EmptySubtitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+          Text="{Binding EmptySubtitle}"
           TextAlignment="Center"
           TextWrapping="Wrap" />
       </StackPanel>

@@ -6,4 +6,5 @@ namespace Switchio.Core.Models;
 public sealed record DeviceHotkeyBinding(
     string DeviceId,
     string LastKnownDeviceName,
-    HotkeyGesture Gesture);
+    HotkeyGesture Gesture,
+    AudioDeviceFlow Flow = AudioDeviceFlow.Playback);

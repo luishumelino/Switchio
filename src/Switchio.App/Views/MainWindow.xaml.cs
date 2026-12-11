@@ -52,13 +52,18 @@ public partial class MainWindow : FluentWindow
         SystemThemeWatcher.Watch(this, WindowBackdropType.Mica, true);
     }
 
-    private void OnDevicesNavClick(object sender, RoutedEventArgs e)
+    private void OnPlaybackNavClick(object sender, RoutedEventArgs e)
     {
         _viewModel.SelectTab(0);
     }
 
-    private void OnSettingsNavClick(object sender, RoutedEventArgs e)
+    private void OnCaptureNavClick(object sender, RoutedEventArgs e)
     {
         _viewModel.SelectTab(1);
+    }
+
+    private void OnSettingsNavClick(object sender, RoutedEventArgs e)
+    {
+        _viewModel.SelectTab(2);
     }
 }

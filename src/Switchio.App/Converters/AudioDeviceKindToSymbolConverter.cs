@@ -12,7 +12,7 @@ public sealed class AudioDeviceKindToSymbolConverter : IValueConverter
     {
         if (value is AudioDeviceInfo info)
         {
-            return Resolve(info.Kind, info.State);
+            return Resolve(info.Kind, info.State, info.Flow);
         }
 
         if (value is AudioDeviceKind kind)
@@ -23,11 +23,16 @@ public sealed class AudioDeviceKindToSymbolConverter : IValueConverter
         return SymbolRegular.Speaker224;
     }
 
-    public static SymbolRegular Resolve(AudioDeviceKind kind, AudioDeviceState state)
+    public static SymbolRegular Resolve(
+        AudioDeviceKind kind,
+        AudioDeviceState state,
+        AudioDeviceFlow flow = AudioDeviceFlow.Playback)
     {
         if (state == AudioDeviceState.Disabled)
         {
-            return SymbolRegular.SpeakerOff24;
+            return flow == AudioDeviceFlow.Capture
+                ? SymbolRegular.MicOff24
+                : SymbolRegular.SpeakerOff24;
         }
 
         if (state is AudioDeviceState.Unplugged or AudioDeviceState.NotPresent)
@@ -37,6 +42,7 @@ public sealed class AudioDeviceKindToSymbolConverter : IValueConverter
 
         return kind switch
         {
+            AudioDeviceKind.Microphone => SymbolRegular.Mic24,
             AudioDeviceKind.Headphones => SymbolRegular.Headphones24,
             AudioDeviceKind.Headset => SymbolRegular.HeadphonesSoundWave24,
             AudioDeviceKind.Monitor => SymbolRegular.Desktop24,
@@ -44,7 +50,7 @@ public sealed class AudioDeviceKindToSymbolConverter : IValueConverter
             AudioDeviceKind.Usb => SymbolRegular.UsbPlug24,
             AudioDeviceKind.Spdif => SymbolRegular.Speaker224,
             AudioDeviceKind.Speakers => SymbolRegular.Speaker224,
-            _ => SymbolRegular.Speaker224
+            _ => flow == AudioDeviceFlow.Capture ? SymbolRegular.Mic24 : SymbolRegular.Speaker224
         };
     }
 
