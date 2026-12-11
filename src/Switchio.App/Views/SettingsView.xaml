@@ -1,0 +1,282 @@
+<UserControl
+  x:Class="Switchio.App.Views.SettingsView"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:loc="clr-namespace:Switchio.App.Localization"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,16,28,28">
+
+      <!-- Page Header -->
+      <TextBlock
+        FontSize="24"
+        FontWeight="SemiBold"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+        Text="{Binding [Settings.Title], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+      <TextBlock
+        Margin="0,4,0,20"
+        FontSize="13"
+        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+        Text="{Binding [Settings.Subtitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+        TextWrapping="Wrap" />
+
+      <!-- General & Behavior -->
+      <TextBlock
+        Margin="0,0,0,8"
+        FontSize="13"
+        FontWeight="SemiBold"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+        Text="{Binding [Settings.SectionGeneral], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+
+      <ui:CardControl Margin="0,0,0,8">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="Power24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.StartWithWindowsTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.StartWithWindowsDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:ToggleSwitch IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+      </ui:CardControl>
+
+      <ui:CardControl Margin="0,0,0,8">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="Window24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.StartMinimizedTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.StartMinimizedDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:ToggleSwitch IsChecked="{Binding StartMinimized, Mode=TwoWay}" />
+      </ui:CardControl>
+
+      <ui:CardControl Margin="0,0,0,8">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="ArrowExit20" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.CloseBehaviorTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.CloseBehaviorDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ComboBox
+          MinWidth="220"
+          DisplayMemberPath="Label"
+          ItemsSource="{Binding CloseBehaviorOptions}"
+          SelectedValue="{Binding SelectedCloseBehavior, Mode=TwoWay}"
+          SelectedValuePath="Value" />
+      </ui:CardControl>
+
+      <ui:CardControl Margin="0,0,0,20">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="Globe24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.LanguageTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.LanguageDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ComboBox
+          MinWidth="220"
+          DisplayMemberPath="Label"
+          ItemsSource="{Binding LanguageOptions}"
+          SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}"
+          SelectedValuePath="Value" />
+      </ui:CardControl>
+
+      <!-- Hotkeys & Audio Switching -->
+      <TextBlock
+        Margin="0,0,0,8"
+        FontSize="13"
+        FontWeight="SemiBold"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+        Text="{Binding [Settings.SectionAudioHotkeys], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+
+      <ui:CardControl Margin="0,0,0,8">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="Keyboard24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.DisableHotkeysTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.DisableHotkeysDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:ToggleSwitch IsChecked="{Binding DisableHotkeys, Mode=TwoWay}" />
+      </ui:CardControl>
+
+      <ui:CardControl Margin="0,0,0,8">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="Alert24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.ShowNotificationTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.ShowNotificationDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:ToggleSwitch IsChecked="{Binding ShowSwitchNotification, Mode=TwoWay}" />
+      </ui:CardControl>
+
+      <ui:CardControl Margin="0,0,0,20">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="Call24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.SwitchCommsTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.SwitchCommsDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:ToggleSwitch IsChecked="{Binding SwitchCommunicationsDevice, Mode=TwoWay}" />
+      </ui:CardControl>
+
+      <!-- Device Visibility -->
+      <TextBlock
+        Margin="0,0,0,8"
+        FontSize="13"
+        FontWeight="SemiBold"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+        Text="{Binding [Settings.SectionVisibility], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+
+      <ui:CardControl Margin="0,0,0,8">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="EyeOff24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.ShowDisabledTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.ShowDisabledDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:ToggleSwitch IsChecked="{Binding ShowDisabledDevices, Mode=TwoWay}" />
+      </ui:CardControl>
+
+      <ui:CardControl Margin="0,0,0,20">
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="PlugDisconnected24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding [Settings.ShowDisconnectedTitle], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding [Settings.ShowDisconnectedDesc], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:ToggleSwitch IsChecked="{Binding ShowDisconnectedDevices, Mode=TwoWay}" />
+      </ui:CardControl>
+
+      <!-- About & Configuration -->
+      <TextBlock
+        Margin="0,0,0,8"
+        FontSize="13"
+        FontWeight="SemiBold"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+        Text="{Binding [Settings.SectionAbout], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+
+      <ui:CardControl>
+        <ui:CardControl.Icon>
+          <ui:SymbolIcon Symbol="Info24" />
+        </ui:CardControl.Icon>
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock
+              FontSize="13.5"
+              FontWeight="Medium"
+              Text="{Binding AboutTitleText}" />
+            <TextBlock
+              Margin="0,2,0,0"
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding AboutDescriptionText}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ui:Button
+          Appearance="Secondary"
+          Command="{Binding OpenConfigFolderCommand}"
+          Content="{Binding [Settings.OpenConfigFolder], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+          Icon="{ui:SymbolIcon FolderOpen24}" />
+      </ui:CardControl>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

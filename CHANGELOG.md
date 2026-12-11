@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-11
+
+### Added
+- Native Windows 11 desktop application built with .NET 8 and WPF (`WPF-UI` Fluent Design with Mica backdrop and automatic Light/Dark system theme tracking).
+- Automatic real-time enumeration and live monitoring of Windows audio playback devices via Core Audio API (`IMMDeviceEnumerator` & `IMMNotificationClient`).
+- Instant default audio output switching via `IPolicyConfig`, with configurable option to also update the Default Communications device.
+- Unlimited global keyboard shortcut bindings (`RegisterHotKey`) persisted by Windows device ID, including an interactive hotkey recorder and conflict detection.
+- Discreet non-activating bottom-right Windows 11 OSD switch notification toast (can be toggled in settings).
+- System Tray integration with quick-switch device menu, hotkey pause/resume toggle, open window action, and exit command.
+- Single-instance protection that brings the existing window forward on secondary launches.
+- Full Settings page supporting:
+  - Start automatically with Windows (`HKCU\...\Run`).
+  - Start minimized to the system tray.
+  - Globally disable/enable hotkeys.
+  - Show disabled audio devices.
+  - Show disconnected/unplugged audio devices (including remembered devices with saved hotkeys).
+  - Configurable close button behavior (minimize to tray or exit application).
+  - Switchable UI language: Auto (system), English (`en-US`), and Português (Brasil) (`pt-BR`).
+- Atomic JSON configuration persistence in `%APPDATA%\Switchio\settings.json`.
+- Unit test suite (`Switchio.Core.Tests`) and GitHub Actions CI & Release workflows.

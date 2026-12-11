@@ -1,0 +1,86 @@
+<Window
+  x:Class="Switchio.App.Views.SwitchOsdWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  AllowsTransparency="True"
+  Background="Transparent"
+  IsHitTestVisible="False"
+  ResizeMode="NoResize"
+  ShowActivated="False"
+  ShowInTaskbar="False"
+  SizeToContent="WidthAndHeight"
+  Topmost="True"
+  WindowStyle="None">
+
+  <Border
+    Margin="12"
+    MinWidth="300"
+    MaxWidth="420"
+    Padding="16,12"
+    Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+    BorderThickness="1"
+    CornerRadius="12">
+    <Border.Effect>
+      <DropShadowEffect BlurRadius="18" Direction="270" Opacity="0.35" ShadowDepth="4" />
+    </Border.Effect>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+
+      <Border
+        x:Name="IconBadge"
+        Grid.Column="0"
+        Width="38"
+        Height="38"
+        Margin="0,0,12,0"
+        VerticalAlignment="Center"
+        Background="{DynamicResource AccentFillColorDefaultBrush}"
+        CornerRadius="8">
+        <ui:SymbolIcon
+          x:Name="OsdIcon"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center"
+          FontSize="19"
+          Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+          Symbol="Speaker224" />
+      </Border>
+
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock
+          x:Name="TitleText"
+          FontSize="11.5"
+          Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock
+          x:Name="BodyText"
+          Margin="0,2,0,0"
+          FontSize="13.5"
+          FontWeight="SemiBold"
+          Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+          TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <Border
+        x:Name="HotkeyPill"
+        Grid.Column="2"
+        Margin="12,0,0,0"
+        Padding="8,4"
+        VerticalAlignment="Center"
+        Background="{DynamicResource ControlFillColorSecondaryBrush}"
+        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="6">
+        <TextBlock
+          x:Name="HotkeyText"
+          FontSize="11.5"
+          FontWeight="SemiBold"
+          Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+      </Border>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Switchio.sln
+
+      - name: Build solution
+        run: dotnet build Switchio.sln --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test tests/Switchio.Core.Tests/Switchio.Core.Tests.csproj --configuration Release --no-build --verbosity normal
+
+      - name: Publish single-file Windows x64 binary
+        run: >
+          dotnet publish src/Switchio.App/Switchio.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish/win-x64
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path publish/win-x64/* -DestinationPath artifacts/Switchio-win-x64.zip -Force
+          Copy-Item publish/win-x64/Switchio.exe -Destination artifacts/Switchio.exe -Force
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          gh release create "${{ github.ref_name }}"
+          artifacts/Switchio-win-x64.zip
+          artifacts/Switchio.exe
+          --title "Switchio ${{ github.ref_name }}"
+          --generate-notes
