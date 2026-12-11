@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-11
+
+### Changed
+- Adopted more natural, casual UI labels in both Portuguese (**Áudio** / **Microfones**, **Ouvindo em** / **Falando em**) and English (**Audio** / **Microphones**, **Listening on** / **Speaking on**), including sidebar tabs, status card, tray sections, and OSD switch toasts.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed

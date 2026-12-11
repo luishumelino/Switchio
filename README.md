@@ -16,7 +16,7 @@ For example, bind `Ctrl + 0` to your headphones, `Ctrl + 1` to your monitor spea
 ## Features
 
 - **Automatic Output & Microphone Detection**: Automatically discovers all Windows audio playback (`eRender`) and capture/microphone (`eCapture`) endpoints via the Windows Core Audio API (`IMMDeviceEnumerator`) and updates live via `IMMNotificationClient` whenever devices are plugged in, unplugged, enabled, disabled, or switched externally.
-- **Unlimited Global Hotkeys**: Assign as many global keyboard shortcuts as you want across both **Output Devices** and **Input Devices** using Win32 `RegisterHotKey`. Bindings persist by Windows Endpoint ID so USB and Bluetooth devices keep their shortcuts across reconnects.
+- **Unlimited Global Hotkeys**: Assign as many global keyboard shortcuts as you want across both **Audio** and **Microphones** using Win32 `RegisterHotKey`. Bindings persist by Windows Endpoint ID so USB and Bluetooth devices keep their shortcuts across reconnects.
 - **Interactive Shortcut Recorder & Conflict Protection**: Click any device's shortcut box and press your key combination directly. Switchio prevents duplicate assignments across outputs and microphones and alerts you if Windows reports a conflict with another program.
 - **Windows 11 Fluent Design**: Built with `WPF-UI` using Mica backdrop, rounded corners, and automatic Windows Light/Dark/High-Contrast theme tracking.
 - **Discreet OSD Notification**: Optional non-activating bottom-right overlay confirming the newly active audio output or microphone and shortcut without pulling focus from games or full-screen apps.
@@ -36,7 +36,7 @@ For example, bind `Ctrl + 0` to your headphones, `Ctrl + 1` to your monitor spea
 
 ## Usage
 
-1. Launch **Switchio**. Connected active devices appear automatically under the **Output Devices** and **Input Devices** tabs.
+1. Launch **Switchio**. Connected active devices appear automatically under the **Audio** and **Microphones** tabs.
 2. Click the shortcut box next to any output or microphone (e.g., **Click to record shortcut**) and press your desired combination such as `Ctrl + 0` or `Ctrl + Alt + 1`.
    - Press **Esc** to cancel recording.
    - Press **Backspace** / **Delete** or click the **×** icon to remove an assigned shortcut.
