@@ -16,7 +16,7 @@ Por exemplo: associe `Ctrl + 0` ao seu fone de ouvido, `Ctrl + 1` ao alto-falant
 ## Funcionalidades
 
 - **Detecção Automática de Saídas e Microfones**: Descobre automaticamente todas as saídas de áudio (`eRender`) e microfones (`eCapture`) via Windows Core Audio API (`IMMDeviceEnumerator`) e atualiza as listas ao vivo (`IMMNotificationClient`) quando dispositivos são conectados, desconectados, habilitados, desabilitados ou trocados fora do app.
-- **Hotkeys Globais Ilimitadas**: Configure quantos atalhos globais quiser tanto para **Saídas de Áudio** quanto para **Microfones** usando `RegisterHotKey` do Win32. Os vínculos são salvos pelo ID do dispositivo no Windows para que fones e microfones USB/Bluetooth mantenham seus atalhos ao reconectar.
+- **Hotkeys Globais Ilimitadas**: Configure quantos atalhos globais quiser tanto para **Dispositivos de saída** quanto para **Dispositivos de entrada** usando `RegisterHotKey` do Win32. Os vínculos são salvos pelo ID do dispositivo no Windows para que fones e microfones USB/Bluetooth mantenham seus atalhos ao reconectar.
 - **Gravador Interativo de Atalhos e Proteção contra Conflitos**: Clique na caixa de atalho de qualquer dispositivo e pressione a combinação desejada. O Switchio impede atalhos duplicados entre saídas e microfones e avisa se o Windows relatar conflito com outro aplicativo.
 - **Visual Nativo do Windows 11**: Desenvolvido em WPF com `WPF-UI` (Fluent Design), efeito Mica, cantos arredondados e acompanhamento automático do tema Claro/Escuro/Alto Contraste do sistema.
 - **Notificação OSD Discreta**: Aviso flutuante opcional no canto inferior direito confirmando a nova saída ou microfone ativo sem roubar o foco de jogos ou aplicativos em tela cheia.
@@ -36,7 +36,7 @@ Por exemplo: associe `Ctrl + 0` ao seu fone de ouvido, `Ctrl + 1` ao alto-falant
 
 ## Como Usar
 
-1. Abra o **Switchio**. Todos os dispositivos ativos aparecem listados automaticamente nas abas **Saídas de Áudio** e **Microfones**.
+1. Abra o **Switchio**. Todos os dispositivos ativos aparecem listados automaticamente nas abas **Dispositivos de saída** e **Dispositivos de entrada**.
 2. Clique no campo de atalho ao lado da saída ou microfone desejado (**Clique para gravar atalho**) e pressione a combinação desejada, como `Ctrl + 0` ou `Ctrl + Alt + 1`.
    - Pressione **Esc** para cancelar a gravação.
    - Pressione **Backspace** / **Delete** ou clique no ícone **×** para remover o atalho.

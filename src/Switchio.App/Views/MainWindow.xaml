@@ -7,9 +7,9 @@
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:views="clr-namespace:Switchio.App.Views"
   Title="Switchio"
-  Width="960"
+  Width="980"
   Height="670"
-  MinWidth="760"
+  MinWidth="780"
   MinHeight="540"
   ExtendsContentIntoTitleBar="True"
   Icon="pack://application:,,,/Assets/switchio.ico"
@@ -86,7 +86,7 @@
     <!-- Main Shell -->
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="236" />
+        <ColumnDefinition Width="256" />
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
@@ -141,6 +141,11 @@
               </StackPanel>
             </RadioButton>
 
+            <Border
+              Height="1"
+              Margin="8,6,8,10"
+              Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
             <RadioButton
               GroupName="MainNav"
               IsChecked="{Binding IsSettingsTabSelected, Mode=OneWay}"
@@ -161,7 +166,7 @@
             </RadioButton>
           </StackPanel>
 
-          <!-- Bottom Live Outputs, Microphone & Hotkeys Status Card -->
+          <!-- Bottom Live Output, Input & Hotkeys Status Card -->
           <Border
             Grid.Row="1"
             Padding="12"
@@ -170,10 +175,19 @@
             BorderThickness="1"
             CornerRadius="8">
             <StackPanel>
-              <TextBlock
-                FontSize="11"
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                Text="{Binding [Nav.CurrentOutput], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+              <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon
+                  Margin="0,0,6,0"
+                  VerticalAlignment="Center"
+                  FontSize="12"
+                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                  Symbol="Speaker224" />
+                <TextBlock
+                  VerticalAlignment="Center"
+                  FontSize="11"
+                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                  Text="{Binding [Nav.CurrentOutput], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+              </StackPanel>
               <TextBlock
                 Margin="0,2,0,8"
                 FontSize="12.5"
@@ -183,10 +197,24 @@
                 TextTrimming="CharacterEllipsis"
                 ToolTip="{Binding CurrentDefaultOutputName}" />
 
-              <TextBlock
-                FontSize="11"
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                Text="{Binding [Nav.CurrentInput], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+              <Border
+                Height="1"
+                Margin="0,0,0,8"
+                Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+              <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon
+                  Margin="0,0,6,0"
+                  VerticalAlignment="Center"
+                  FontSize="12"
+                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                  Symbol="Mic24" />
+                <TextBlock
+                  VerticalAlignment="Center"
+                  FontSize="11"
+                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                  Text="{Binding [Nav.CurrentInput], Source={x:Static loc:Loc.Instance}, Mode=OneWay}" />
+              </StackPanel>
               <TextBlock
                 Margin="0,2,0,8"
                 FontSize="12.5"

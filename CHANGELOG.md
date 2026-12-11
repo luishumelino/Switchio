@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-11
+
+### Changed
+- Refined left sidebar navigation labels into **Output Devices** / **Input Devices** (**Dispositivos de saída** / **Dispositivos de entrada**) with a visual divider before **Settings**.
+- Enhanced the bottom sidebar status card with dedicated icons and dividers showing both **Current output** (**Saída atual**) and **Current input device** (**Dispositivo de entrada atual**).
+
 ## [0.2.0] - 2026-12-11
 
 ### Added
