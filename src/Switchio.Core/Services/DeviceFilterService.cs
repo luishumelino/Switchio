@@ -36,7 +36,7 @@ public static class DeviceFilterService
 
             knownIds.Add(device.Id);
 
-            if (ShouldIncludeState(device.State, settings))
+            if (ShouldIncludeState(device.State, bindingMap.ContainsKey(device.Id), settings))
             {
                 result.Add(device);
             }
@@ -79,13 +79,14 @@ public static class DeviceFilterService
             .ToList();
     }
 
-    private static bool ShouldIncludeState(AudioDeviceState state, AppSettings settings)
+    private static bool ShouldIncludeState(AudioDeviceState state, bool hasSavedHotkey, AppSettings settings)
     {
         return state switch
         {
             AudioDeviceState.Active => true,
             AudioDeviceState.Disabled => settings.ShowDisabledDevices,
-            AudioDeviceState.Unplugged or AudioDeviceState.NotPresent => settings.ShowDisconnectedDevices,
+            AudioDeviceState.Unplugged => settings.ShowDisconnectedDevices,
+            AudioDeviceState.NotPresent => settings.ShowDisconnectedDevices && hasSavedHotkey,
             _ => false
         };
     }

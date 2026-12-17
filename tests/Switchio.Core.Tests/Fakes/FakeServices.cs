@@ -33,7 +33,8 @@ internal sealed class FakeAudioDeviceService : IAudioDeviceService
             {
                 AudioDeviceState.Active => true,
                 AudioDeviceState.Disabled => includeDisabled,
-                AudioDeviceState.Unplugged or AudioDeviceState.NotPresent => includeDisconnected,
+                AudioDeviceState.Unplugged => includeDisconnected,
+                AudioDeviceState.NotPresent => false,
                 _ => false
             })
             .ToList();

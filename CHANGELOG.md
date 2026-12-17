@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-17
+
+### Fixed
+- Excluded historical Windows ghost audio devices (`DEVICE_STATE_NOTPRESENT`, such as duplicate NVIDIA/HDMI entries created across driver updates) when **Show disconnected devices** is enabled, displaying only genuinely unplugged endpoints (`DEVICE_STATE_UNPLUGGED`) and remembered devices with saved hotkeys.
+
 ## [0.2.2] - 2026-12-11
 
 ### Changed

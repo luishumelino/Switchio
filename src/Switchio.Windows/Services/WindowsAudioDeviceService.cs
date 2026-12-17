@@ -54,7 +54,7 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
 
         if (includeDisconnected)
         {
-            stateMask |= CoreAudioConstants.DEVICE_STATE_UNPLUGGED | CoreAudioConstants.DEVICE_STATE_NOTPRESENT;
+            stateMask |= CoreAudioConstants.DEVICE_STATE_UNPLUGGED;
         }
 
         string? defaultDeviceId = GetDefaultEndpointId(_enumerator, nativeFlow, ERole.eConsole);

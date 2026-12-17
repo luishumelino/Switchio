@@ -133,4 +133,38 @@ public sealed class DeviceFilterServiceTests
         Assert.Single(byDesc);
         Assert.Equal("id-headphones", byDesc[0].Id);
     }
+
+    [Fact]
+    public void FilterAndSort_ShowDisconnectedDevices_ExcludesGhostNotPresentDevicesWithoutSavedHotkeys()
+    {
+        List<AudioDeviceInfo> devicesWithGhosts =
+        [
+            .. SampleDevices,
+            new("ghost-hdmi-1", "LG HDR WFHD (NVIDIA High Definition Audio)", "NVIDIA High Definition Audio", AudioDeviceState.NotPresent, AudioDeviceKind.Monitor, AudioDeviceFlow.Playback, false, false),
+            new("ghost-hdmi-2", "LG HDR WFHD (NVIDIA High Definition Audio)", "NVIDIA High Definition Audio", AudioDeviceState.NotPresent, AudioDeviceKind.Monitor, AudioDeviceFlow.Playback, false, false),
+            new("saved-not-present", "Old Bluetooth Headset", "Bluetooth", AudioDeviceState.NotPresent, AudioDeviceKind.Bluetooth, AudioDeviceFlow.Playback, false, false)
+        ];
+
+        List<DeviceHotkeyBinding> savedBindings =
+        [
+            new("saved-not-present", "Old Bluetooth Headset", new HotkeyGesture(HotkeyModifiers.Control, 0x38), AudioDeviceFlow.Playback)
+        ];
+
+        AppSettings settings = new()
+        {
+            ShowDisconnectedDevices = true,
+            Hotkeys = savedBindings
+        };
+
+        IReadOnlyList<AudioDeviceInfo> result = DeviceFilterService.FilterAndSort(
+            devicesWithGhosts,
+            savedBindings,
+            settings,
+            AudioDeviceFlow.Playback);
+
+        Assert.DoesNotContain(result, d => d.Id == "ghost-hdmi-1");
+        Assert.DoesNotContain(result, d => d.Id == "ghost-hdmi-2");
+        Assert.Contains(result, d => d.Id == "id-unplugged");
+        Assert.Contains(result, d => d.Id == "saved-not-present");
+    }
 }
